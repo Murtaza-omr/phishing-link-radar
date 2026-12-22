@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رادار روابط التصيّد | Phishing Link Radar — المبرمج مرتضى</title>
+<meta name="description" content="حلّل أي رابط مشبوه محلياً: انتحال العلامات، punycode، خدعة @، النطاقات المشبوهة ودرجة خطر شفافة. Analyze suspicious links locally with a transparent risk score. Programmer Mortada.">
+<style>
+:root{--bg:#070b16;--bg2:#0b1224;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);--txt:#eef3ff;--mut:#9fb0d0;--acc:#22d3ee;--acc2:#818cf8;--red:#fb3b57;--amber:#fbbf24;--green:#34d399;--orange:#fb923c;--r:20px;--sh:0 18px 50px rgba(0,0,0,.45)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,rgba(34,211,238,.20),transparent 60%),radial-gradient(900px 550px at 5% 0%,rgba(251,59,87,.16),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2) 60%,#060a14);color:var(--txt);min-height:100vh;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:18px calc(16px + env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+a{color:var(--acc)}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 2px 18px}
+.logo{width:58px;height:58px;flex:0 0 auto;filter:drop-shadow(0 8px 22px rgba(34,211,238,.45))}
+.logo .ring{transform-origin:32px 32px;animation:sweep 5s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+h1{font-size:clamp(24px,4.4vw,40px);line-height:1.15;background:linear-gradient(90deg,#fff,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:15px;margin-top:4px;max-width:760px;line-height:1.7}
+.spacer{flex:1}
+.btn{min-height:46px;appearance:none;border:1px solid var(--line);background:var(--glass2);color:var(--txt);padding:11px 18px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#0e7490,#4f46e5);border-color:transparent;box-shadow:0 10px 30px rgba(34,211,238,.35)}
+.btn.danger{background:linear-gradient(135deg,#e11d48,#9f1239);border-color:transparent}
+.btn.small{padding:11px 15px;font-size:13.5px;min-height:44px;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh);backdrop-filter:blur(14px);animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.dash{margin-bottom:18px}
+.dashHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.dashHead h2{font-size:21px}
+.liveDot{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{transform:scale(1.35);opacity:.55}}
+.gaugeBox{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
+.gauge{position:relative;width:168px;height:168px;flex:0 0 auto}
+.gauge svg{transform:rotate(-90deg)}
+.gauge .track{fill:none;stroke:rgba(255,255,255,.10);stroke-width:13}
+.gauge .val{fill:none;stroke:var(--green);stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.22,1,.36,1),stroke .4s}
+.gaugeNum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gaugeNum b{font-size:44px;line-height:1}
+.gaugeNum span{color:var(--mut);font-size:12.5px;margin-top:4px;text-align:center;padding:0 14px}
+.kpis{flex:1 1 280px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
+.kpi{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:16px;padding:14px;transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.5)}
+.kpi .ic{font-size:21px;display:inline-block;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}
+.kpi b{display:block;font-size:27px;margin:5px 0 2px}
+.kpi span{color:var(--mut);font-size:12.5px;line-height:1.5;display:block}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:760px){.charts{grid-template-columns:1fr}}
+.chartBox{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:16px}
+.chartBox h3{font-size:15px;margin-bottom:12px;color:#cfe0ff}
+.barRow{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:10px;margin:9px 0;font-size:13px}
+.barTrack{height:15px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.barFill{height:100%;border-radius:99px;width:100%;transform:scaleX(0);transform-origin:right;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+[dir=ltr] .barFill{transform-origin:left}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+label.f{display:block;font-weight:700;margin:0 0 8px;font-size:15px}
+textarea,input[type=text]{width:100%;background:rgba(3,7,18,.65);border:1px solid var(--line);border-radius:14px;color:var(--txt);padding:14px;font-size:16px;font-family:inherit;transition:border-color .2s,box-shadow .2s;direction:ltr;text-align:left}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px rgba(34,211,238,.18)}
+textarea{min-height:118px;resize:vertical;line-height:1.7}
+.hint{color:var(--mut);font-size:13px;line-height:1.7;margin-top:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);border-radius:99px;padding:11px 15px;min-height:44px;font-size:13px;cursor:pointer;transition:all .18s;font-family:inherit}
+.chip:hover{border-color:var(--acc);transform:translateY(-2px)}
+.result{border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;background:rgba(255,255,255,.04);animation:rise .45s ease both}
+.resultTop{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.scoreBadge{width:74px;height:74px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border:3px solid var(--green);background:rgba(0,0,0,.3);transition:border-color .3s}
+.scoreBadge b{font-size:25px;line-height:1}
+.scoreBadge span{font-size:10.5px;color:var(--mut)}
+.urlText{font-family:Consolas,monospace;font-size:14px;word-break:break-all;direction:ltr;text-align:left;line-height:1.6}
+.hostLine{color:var(--mut);font-size:13px;margin-top:3px;direction:ltr;text-align:left;word-break:break-all}
+.verdict{font-weight:800;padding:6px 14px;border-radius:99px;font-size:13.5px}
+.v-low{background:rgba(52,211,153,.16);color:#6ee7b7}.v-caution{background:rgba(251,191,36,.16);color:#fcd34d}
+.v-high{background:rgba(251,146,60,.18);color:#fdba74}.v-critical{background:rgba(251,59,87,.20);color:#fda4af}
+.meter{height:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:14px 0 4px}
+.meter i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:right;border-radius:99px;transition:transform .9s cubic-bezier(.22,1,.36,1)}
+[dir=ltr] .meter i{transform-origin:left}
+.checks{margin-top:12px;display:grid;gap:8px}
+.check{display:flex;gap:10px;word-break:break-word;align-items:flex-start;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:10px 12px;font-size:13.5px;line-height:1.65}
+.check .pts{margin-inline-start:auto;font-weight:800;white-space:nowrap}
+.check .sev{flex:0 0 auto;font-size:16px}
+.empty{text-align:center;color:var(--mut);padding:34px 14px;line-height:1.8}
+.empty .big{font-size:44px;display:block;animation:bob 3s ease-in-out infinite}
+.log{max-height:230px;overflow:auto;display:grid;gap:8px;font-size:13px}
+.log div{background:rgba(0,0,0,.22);border-radius:11px;padding:9px 12px;line-height:1.6;border-inline-start:3px solid var(--acc)}
+.edu{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-top:18px}
+.edu .card{padding:17px}
+.edu .ic{font-size:27px;display:inline-block;animation:bob 3.4s ease-in-out infinite}
+.edu h3{font-size:16px;margin:8px 0 6px}
+.edu p{color:var(--mut);font-size:13.5px;line-height:1.75}
+footer{margin-top:26px;text-align:center;color:var(--mut);font-size:14px;line-height:2}
+footer .contact a{display:inline-block;padding:10px 6px;margin:0 2px;font-weight:700;text-decoration:none}
+footer .contact a:hover{text-decoration:underline}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));inset-inline-end:calc(22px + env(safe-area-inset-right));width:70px;height:70px;border-radius:50%;border:none;cursor:pointer;z-index:60;background:radial-gradient(circle at 32% 28%,#ff8fa3,#fb3b57 45%,#c40f35 100%);box-shadow:0 14px 36px rgba(251,59,87,.55),inset 0 -8px 18px rgba(0,0,0,.28),inset 0 8px 16px rgba(255,255,255,.35);transition:transform .2s;animation:sabFloat 3.4s ease-in-out infinite}
+#sabBtn:hover{animation:none;transform:scale(1.08)} #sabBtn:active{animation:none;transform:scale(.94)}
+@keyframes sabFloat{50%{transform:translateY(-6px)}}
+#sabBtn .eye{position:absolute;top:24px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{inset-inline-start:17px}#sabBtn .eye.r{inset-inline-end:17px}
+#sabBtn .pupil{position:absolute;left:3.5px;top:5px;width:8px;height:9px;background:#14101f;border-radius:50%;transition:transform .12s}
+#sabPanel{position:fixed;bottom:calc(104px + env(safe-area-inset-bottom));inset-inline-end:calc(16px + env(safe-area-inset-right));width:min(380px,calc(100vw - 32px));height:min(540px,calc(100dvh - 130px));z-index:61;background:rgba(11,17,34,.96);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom left;animation:pop .3s cubic-bezier(.22,1.4,.36,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.82) translateY(18px)}to{opacity:1;transform:none}}
+.sabHead{padding:15px 17px;background:linear-gradient(135deg,rgba(251,59,87,.30),rgba(79,70,229,.30));display:flex;align-items:center;gap:10px}
+.sabHead b{font-size:17px}.sabHead span{color:var(--mut);font-size:12px;display:block}
+#sabClose{margin-inline-start:auto;background:rgba(255,255,255,.12);border:none;color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:16px}
+#sabMsgs{flex:1;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.75;white-space:pre-wrap;word-break:break-word;animation:rise .3s ease both}
+.msg.bot{background:rgba(255,255,255,.08);border:1px solid var(--line);align-self:flex-start;border-start-start-radius:5px}
+.msg.me{background:linear-gradient(135deg,#0e7490,#4f46e5);align-self:flex-end;border-start-end-radius:5px}
+.msg.typing{opacity:.75;font-style:italic}
+#sabChips{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}
+#sabChips .chip{font-size:12.5px;padding:11px 14px;min-height:44px}
+.sabFoot{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.sabFoot input{flex:1;direction:inherit;text-align:inherit}
+.toast{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));inset-inline-start:50%;transform:translateX(50%) translateY(80px);background:#101a33;border:1px solid var(--acc);color:var(--txt);padding:12px 20px;border-radius:14px;z-index:70;transition:transform .35s;font-size:14px;box-shadow:var(--sh);max-width:calc(100vw - 32px);text-align:center}
+[dir=ltr] .toast{transform:translateX(-50%) translateY(80px)}
+.toast.show{transform:translateX(50%) translateY(0)} [dir=ltr] .toast.show{transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+[dir=ltr] #sabPanel{transform-origin:bottom right}
+@media(max-width:560px){.card{padding:15px}.gaugeBox{justify-content:center}.gauge{width:140px;height:140px}.gaugeNum b{font-size:36px}.barRow{grid-template-columns:78px 1fr 30px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="rgba(34,211,238,.10)" stroke="#22d3ee" stroke-width="2"/><circle cx="32" cy="32" r="19" fill="none" stroke="rgba(129,140,248,.7)" stroke-width="1.6"/><circle cx="32" cy="32" r="9" fill="none" stroke="rgba(251,59,87,.8)" stroke-width="1.6"/><g class="ring"><path d="M32 32 L32 4 A28 28 0 0 1 52 17 Z" fill="rgba(34,211,238,.35)"/></g><circle cx="32" cy="32" r="3.4" fill="#fb3b57"/><circle cx="44" cy="22" r="3" fill="#fbbf24"/><circle cx="22" cy="42" r="2.6" fill="#34d399"/></svg>
+  <div>
+    <h1 data-i18n="title"></h1>
+    <p class="sub" data-i18n="subtitle"></p>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="langBtn" aria-label="Language">EN 🌐</button>
+</header>
+
+<section class="card dash" aria-label="dashboard">
+  <div class="dashHead"><span class="liveDot"></span><h2 data-i18n="dashTitle"></h2><span class="hint" data-i18n="dashHint" style="margin:0"></span></div>
+  <div class="gaugeBox">
+    <div class="gauge">
+      <svg width="100%" height="100%" viewBox="0 0 168 168"><circle class="track" cx="84" cy="84" r="72"/><circle class="val" id="gaugeVal" cx="84" cy="84" r="72" stroke-dasharray="452.4" stroke-dashoffset="452.4"/></svg>
+      <div class="gaugeNum"><b id="gaugeNum">0</b><span data-i18n="gaugeLabel"></span></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="charts">
+    <div class="chartBox"><h3 data-i18n="distTitle"></h3><div id="distChart"></div></div>
+    <div class="chartBox"><h3 data-i18n="tricksTitle"></h3><div id="trickChart"></div></div>
+  </div>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2 style="font-size:20px;margin-bottom:14px" data-i18n="scanTitle"></h2>
+    <label class="f" for="urlInput" data-i18n="inputLabel"></label>
+    <textarea id="urlInput" spellcheck="false" placeholder="https://example.com/login&#10;http://paypa1-secure-verify.xyz/account"></textarea>
+    <p class="hint" data-i18n="inputHint"></p>
+    <div class="row">
+      <button class="btn primary" id="scanBtn"></button>
+      <button class="btn" id="sampleBtn"></button>
+      <button class="btn" id="clearBtn"></button>
+    </div>
+    <div class="row" id="exportRow" hidden>
+      <button class="btn small" id="csvBtn"></button>
+      <button class="btn small" id="jsonBtn"></button>
+      <button class="btn small" id="copyBtn"></button>
+    </div>
+    <div id="results" aria-live="polite"></div>
+  </section>
+
+  <aside style="display:grid;gap:18px">
+    <section class="card">
+      <h2 style="font-size:18px;margin-bottom:12px" data-i18n="howTitle"></h2>
+      <p class="hint" style="font-size:14px" data-i18n="howBody"></p>
+      <div class="row" id="legendRow"></div>
+    </section>
+    <section class="card">
+      <h2 style="font-size:18px;margin-bottom:12px" data-i18n="logTitle"></h2>
+      <div class="log" id="eventLog"></div>
+    </section>
+  </aside>
+</div>
+
+<h2 style="font-size:20px;margin:24px 0 4px" data-i18n="eduTitle"></h2>
+<section class="edu" id="eduGrid" style="margin-top:12px"></section>
+
+<footer>
+  <div data-i18n="footCredit"></div>
+  <div class="contact"><span data-i18n="contact"></span>:
+    <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a>·
+    <a href="tel:+17633422732" dir="ltr">+17633422732</a>·
+    <a href="tel:+447576061496" dir="ltr">+447576061496</a>
+  </div>
+</footer>
+</main>
+
+<button id="sabBtn" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" hidden role="dialog" aria-label="Sabouna AI">
+  <div class="sabHead"><div><b data-i18n="sabName"></b><span data-i18n="sabSub"></span></div><button id="sabClose" aria-label="Close">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div id="sabChips"></div>
+  <div class="sabFoot"><input type="text" id="sabInput" aria-label="Sabouna AI"><button class="btn small primary" id="sabSend" data-i18n="send"></button></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let lang="ar";try{const saved=localStorage.getItem("phishRadarLang");if(saved==="ar"||saved==="en")lang=saved}catch(e){}
+let results=[]; let eventLog=[];
+
+const T={
+ar:{title:"رادار روابط التصيّد",subtitle:"الصق أي رابط مشبوه قبل أن تضغطه: نحلّله محلياً على جهازك — انتحال العلامات، حروف متشابهة، خدعة @، نطاقات خطرة — ونعطيك درجة خطر شفافة بكل دليل. مثل أدوات فحص الروابط الأمريكية والأوروبية، بالعربي.",
+dashTitle:"لوحة التحكم الحية",dashHint:"مؤشرات حقيقية محسوبة من روابطك المفحوصة الآن",gaugeLabel:"متوسط درجة الخطر / 100",
+distTitle:"📊 توزيع مستويات الخطر",tricksTitle:"🎭 أكثر حيل التصيّد ظهوراً",
+kScanned:"رابط مفحوص",kHigh:"عالي/حرج الخطر",kSafe:"منخفض الخطر",kMax:"أعلى درجة خطر",kTricks:"حيلة مكتشفة",kHosts:"مضيف فريد",kLast:"آخر فحص",never:"—",
+scanTitle:"🔎 فحص الروابط",inputLabel:"الصق رابطاً واحداً أو عدة روابط (كل رابط بسطر)",inputHint:"التحليل محلي 100% داخل متصفحك: عملية الفحص لا ترسل الرابط لأي خادم ولا تفتحه (حتى 50 رابطاً في الدفعة). النتيجة تقدير مبني على أدلة ظاهرة في الرابط نفسه، وليست حكماً نهائياً — عند الشك لا تدخل كلمة مرورك أبداً.",
+scan:"🛰️ افحص الآن",samples:"🧪 أمثلة آمنة للفحص — لا تفتحها",clear:"🗑️ مسح الكل",csv:"⬇️ تصدير CSV",json:"⬇️ تصدير JSON",copy:"📋 نسخ ملخص آمن (Defanged)",
+howTitle:"⚙️ كيف تُحسب الدرجة؟",howBody:"كل حيلة مكتشفة تضيف نقاطاً معلنة بجانبها (المجموع حتى 100). نفحص: انتحال علامات عالمية بمسافة تحرير وحروف متشابهة، Punycode والحروف المختلطة، خدعة @ التي تخفي الوجهة الحقيقية، عناوين IP، مختصرات الروابط، امتدادات نطاقات مشبوهة، كلمات طُعم (تسجيل دخول/تحقق/محفظة)، نطاقات فرعية عميقة، عشوائية الاسم (Entropy)، منافذ غريبة، ملفات تنفيذية، وإعادة توجيه مخفية.",
+logTitle:"🧾 سجل الأحداث",
+vLow:"منخفض الخطر",vCaution:"يحتاج حذراً",vHigh:"عالي الخطر",vCritical:"حرج — لا تضغط",
+emptyTitle:"لا توجد نتائج بعد",emptyBody:"الصق رابطاً واضغط «افحص الآن»، أو جرّب الأمثلة الآمنة لترى كيف تُكشف الحيل.",
+invalid:"رابط غير صالح — تعذّر تحليله. تأكد من نسخه كاملاً.",host:"المضيف الحقيقي",domain:"النطاق المسجّل",points:"نقطة",
+footCredit:"صنعه المبرمج مرتضى / Programmer Mortada — التحليل محلي على جهازك، وأسئلة صابونة العامة فقط تذهب لخادم صابونة.",contact:"تواصل",
+sabName:"صابونة AI 🔴",sabSub:"مساعد المشروع — اسألني عن نتيجتك",send:"إرسال",askPh:"اسأل صابونة عن المشروع أو نتيجتك…",
+chips:["ما هذا المشروع؟","اشرح نتيجتي","ما أخطر رابط عندي؟","كيف أتحقق من رابط بأمان؟","من صنعك؟"],
+toastScan:n=>`تم فحص ${n} رابط`,toastClear:"تم المسح",toastCopy:"نُسخ الملخص الآمن",toastNone:"الصق رابطاً أولاً",toastExport:"تم التصدير",
+logScan:(n,hi)=>`فحص ${n} رابط — ${hi} عالي/حرج الخطر`,logClear:"مُسحت النتائج والسجل",logSample:"حُمّلت أمثلة آمنة للتجربة",logExport:t=>`صُدّرت النتائج ${t}`,
+edu:[["🎭","انتحال العلامة","paypa1 أو paypal-secure ليست PayPal. النطاق المسجّل (قبل أول شرطة مائلة، وبعد أي @) يجب أن يطابق نطاق العلامة الرسمي تماماً مثل paypal.com."],
+["@","خدعة @","كل ما قبل @ اسم مستخدم وهمي؛ الوجهة الحقيقية ما بعدها. google.com@evil.xyz يذهب إلى evil.xyz."],
+["🔤","حروف متشابهة","حرف a لاتيني وа سيريلي يبدوان متطابقين. نطاقات xn-- (Punycode) تستحق وقفة دائماً."],
+["⏰","الاستعجال طُعم","«حسابك سيُغلق خلال ساعة» أسلوب ضغط كلاسيكي. ادخل حسابك من التطبيق الرسمي، لا من الرابط."]],
+eduTitle:"🎓 تعلّم حيل التصيّد",noTricks:"لا حيل مكتشفة في نتائجك الحالية ✅",noEvents:"لا أحداث بعد — افحص رابطاً ليبدأ السجل.",copyFail:"تعذّر النسخ تلقائياً — حدّد النتيجة وانسخها يدوياً.",truncated:n=>`اقتُطع الإدخال: فُحصت أول 50 من ${n} رابط`,invalidNote:n=>`(${n} غير صالح)`,logCopy:"نُسخ الملخص الآمن",
+trickNames:{brand:"انتحال علامة",at:"خدعة @",ip:"عنوان IP",puny:"Punycode/حروف",short:"مختصر روابط",tld:"امتداد مشبوه",bait:"كلمات طُعم",sub:"نطاقات فرعية",entropy:"اسم عشوائي",scheme:"بدون HTTPS",port:"منفذ غريب",file:"ملف خطير",redirect:"إعادة توجيه",enc:"ترميز مخفي",shape:"شكل مريب"}},
+en:{title:"Phishing Link Radar",subtitle:"Paste any suspicious link before you tap it: we analyze it locally on your device — brand impersonation, lookalike letters, the @ trick, risky domains — with a transparent risk score and every piece of evidence. Like US/EU link-checking tools, in Arabic and English.",
+dashTitle:"Live Dashboard",dashHint:"Real indicators computed from the links you scan now",gaugeLabel:"Average risk score / 100",
+distTitle:"📊 Risk level distribution",tricksTitle:"🎭 Most common phishing tricks found",
+kScanned:"Links scanned",kHigh:"High / critical risk",kSafe:"Low risk",kMax:"Highest risk score",kTricks:"Tricks detected",kHosts:"Unique hosts",kLast:"Last scan",never:"—",
+scanTitle:"🔎 Scan links",inputLabel:"Paste one link or many (one per line)",inputHint:"Analysis is 100% local in your browser: scanning never sends the link to a server and never opens it (up to 50 links per batch). The score is an estimate from evidence visible in the link itself, not a final verdict — when in doubt, never enter your password.",
+scan:"🛰️ Scan now",samples:"🧪 Safe-to-scan examples — do not open",clear:"🗑️ Clear all",csv:"⬇️ Export CSV",json:"⬇️ Export JSON",copy:"📋 Copy safe summary (defanged)",
+howTitle:"⚙️ How is the score computed?",howBody:"Each detected trick adds announced points beside it (total capped at 100). We check: global-brand impersonation via edit distance and lookalike letters, Punycode and mixed scripts, the @ trick hiding the real destination, IP hosts, URL shorteners, suspicious domain extensions, bait words (login/verify/wallet), deep subdomains, name randomness (entropy), odd ports, executable files, and hidden redirects.",
+logTitle:"🧾 Event log",
+vLow:"Low risk",vCaution:"Use caution",vHigh:"High risk",vCritical:"Critical — do not tap",
+emptyTitle:"No results yet",emptyBody:"Paste a link and press “Scan now”, or try the safe examples to see how tricks are exposed.",
+invalid:"Invalid link — could not parse it. Make sure you copied it fully.",host:"Real host",domain:"Registered domain",points:"pts",
+footCredit:"Built by Programmer Mortada / المبرمج مرتضى — analysis is local on your device; only general Sabouna questions go to the Sabouna server.",contact:"Contact",
+sabName:"Sabouna AI 🔴",sabSub:"Project assistant — ask about your result",send:"Send",askPh:"Ask Sabouna about the project or your result…",
+chips:["What is this project?","Explain my result","What is my riskiest link?","How do I verify a link safely?","Who made you?"],
+toastScan:n=>`Scanned ${n} link(s)`,toastClear:"Cleared",toastCopy:"Safe summary copied",toastNone:"Paste a link first",toastExport:"Exported",
+logScan:(n,hi)=>`Scanned ${n} link(s) — ${hi} high/critical`,logClear:"Results and log cleared",logSample:"Safe examples loaded",logExport:t=>`Results exported as ${t}`,
+edu:[["🎭","Brand impersonation","paypa1 or paypal-secure is not PayPal. The registered domain (before the first slash, after any @) must exactly match the official brand domain, e.g. paypal.com."],
+["@","The @ trick","Everything before @ is a fake username; the real destination is after it. google.com@evil.xyz goes to evil.xyz."],
+["🔤","Lookalike letters","Latin a and Cyrillic а look identical. xn-- (Punycode) domains always deserve a pause."],
+["⏰","Urgency is bait","“Your account closes in an hour” is classic pressure. Open your account from the official app, not the link."]],
+eduTitle:"🎓 Learn the phishing tricks",noTricks:"No tricks detected in your current results ✅",noEvents:"No events yet — scan a link to start the log.",copyFail:"Automatic copy failed — select the result and copy it manually.",truncated:n=>`Input truncated: scanned first 50 of ${n} links`,invalidNote:n=>`(${n} invalid)`,logCopy:"Safe summary copied",
+trickNames:{brand:"Brand impersonation",at:"@ trick",ip:"IP host",puny:"Punycode/letters",short:"URL shortener",tld:"Suspicious TLD",bait:"Bait words",sub:"Deep subdomains",entropy:"Random name",scheme:"No HTTPS",port:"Odd port",file:"Dangerous file",redirect:"Hidden redirect",enc:"Hidden encoding",shape:"Suspicious shape"}}};
+const t=()=>T[lang];
+
+/* ===== Real local analysis engine ===== */
+const BRANDS=[["paypal","paypal.com"],["google","google.com"],["microsoft","microsoft.com"],["apple","apple.com"],["amazon","amazon.com"],["facebook","facebook.com"],["instagram","instagram.com"],["whatsapp","whatsapp.com"],["netflix","netflix.com"],["binance","binance.com"],["coinbase","coinbase.com"],["chase","chase.com"],["wellsfargo","wellsfargo.com"],["bankofamerica","bankofamerica.com"],["outlook","outlook.com"],["yahoo","yahoo.com"],["steam","steampowered.com"],["roblox","roblox.com"],["telegram","telegram.org"],["tiktok","tiktok.com"],["snapchat","snapchat.com"],["linkedin","linkedin.com"],["adobe","adobe.com"],["dropbox","dropbox.com"],["dhl","dhl.com"],["fedex","fedex.com"],["ups","ups.com"],["usps","usps.com"],["irs","irs.gov"],["metamask","metamask.io"],["trustwallet","trustwallet.com"],["kucoin","kucoin.com"],["bybit","bybit.com"],["okx","okx.com"],["microsoft","microsoftonline.com"],["microsoft","live.com"],["microsoft","office.com"],["apple","icloud.com"],["google","youtube.com"],["google","gmail.com"],["facebook","meta.com"],["facebook","fb.com"],["telegram","t.me"],["discord","discord.com"],["discord","discord.gg"],["twitter","x.com"],["twitter","twitter.com"],["spotify","spotify.com"],["twitch","twitch.tv"],["reddit","reddit.com"],["ebay","ebay.com"],["zain","zain.com"],["asiacell","asiacell.com"],["korek","korektelecom.com"]];
+const SHORTENERS=new Set(["bit.ly","t.co","tinyurl.com","rb.gy","cutt.ly","is.gd","buff.ly","ow.ly","s.id","rebrand.ly","shorturl.at","tiny.cc","bl.ink","v.gd","qr.ae","t.ly","lnkd.in","goo.gl","amzn.to","youtu.be"]);
+const BAD_TLD=new Set(["zip","mov","xyz","top","click","link","work","loan","men","party","review","science","trade","webcam","win","gq","tk","ml","cf","ga","icu","buzz","monster","rest","quest","sbs","cfd","bond","cyou","lol","support","security","download","stream","cc","su","digital","today","email","network","gdn","mom","hair","beauty","quest","autos","boats","homes"]);
+const BAIT=["login","signin","verify","verification","secure","account","update","confirm","wallet","password","webscr","airdrop","giveaway","unlock","suspended","validate","recover"];
+const SECOND_LEVEL=new Set(["co.uk","org.uk","ac.uk","gov.uk","nhs.uk","police.uk","com.au","net.au","org.au","co.jp","com.br","com.cn","com.tw","co.in","com.mx","com.ar","co.za","com.tr","com.pl","co.kr","com.sg","com.hk","com.eg","com.sa","com.iq","com.kw","com.qa","com.ae","co.nz","org.nz","net.nz","com.my","co.id","github.io","blogspot.com","wordpress.com","com.ph","com.vn","com.pk","com.bd","com.np","co.ke","com.ng","com.gh","co.il","com.jo","com.lb","com.om","com.bh","com.uy","com.pe","com.co","com.ve","com.cl","co.th","com.mm","com.kh","com.lk","co.ug","co.tz","com.et","com.dz","com.tn","com.ly","com.sd","com.ye","com.ps","org.sa","gov.sa","edu.sa","net.sa"]);
+function levenshtein(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>3)return 99;let prev=Array.from({length:n+1},(_,i)=>i);
+ for(let i=1;i<=m;i++){let cur=[i];for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1))}prev=cur}return prev[n]}
+function normalizeLookalike(s){return s.toLowerCase().replace(/0/g,"o").replace(/1/g,"l").replace(/3/g,"e").replace(/4/g,"a").replace(/5/g,"s").replace(/7/g,"t").replace(/8/g,"b").replace(/\$/g,"s").replace(/@/g,"a").replace(/rn/g,"m").replace(/vv/g,"w").replace(/cl/g,"d").replace(/[-_]/g,"")}
+function entropy(s){if(!s)return 0;const f={};for(const c of s)f[c]=(f[c]||0)+1;return Object.values(f).reduce((e,n)=>{const p=n/s.length;return e-p*Math.log2(p)},0)}
+function registrable(host){if(isIP(host)||!host.includes("."))return host;const p=host.split(".").filter(Boolean);if(p.length<=2)return host;
+ const last2=p.slice(-2).join(".");return SECOND_LEVEL.has(last2)?p.slice(-3).join("."):last2}
+function isIP(host){return /^(\d{1,3}\.){3}\d{1,3}$/.test(host)||host.includes(":")}
+function defang(u){return String(u).replace(/^https(?=:)/i,"hxxps").replace(/^http(?=:)/i,"hxxp").replace(/^(?!hxxps?:)([a-zA-Z][a-zA-Z0-9+.-]*)(?=:)/i,"$1[blocked]").replace(/\./g,"[.]")}
+function safeDecode(v){try{return decodeURIComponent(v)}catch(e){return v}}
+const COMMON_WORDS=new Set(["finance","apply","phase","stream","pineapple","first","groups","purchase","applebees","support","secure","online","global","digital","network","service","services","account","accounts","login","portal","center","centre","direct","express","connect","mobile","market","shop","store","cloud","smart","prime","alpha","delta","omega","vector","matrix","quantum","phoenix","summit","harbor","bridge","castle","garden","silver","golden","crystal","diamond","emerald","sapphire","horizon","pioneer","liberty","freedom","victory","champion","warrior","hunter","falcon","eagle","tiger","lion","wolf","bear","shark","dragon","knight","wizard","pirate","ninja","robot","cyber","tech","data","info","news","media","music","video","photo","travel","hotel","flight","ticket","sports","health","doctor","clinic","school","college","academy","university","library","museum","theater","cinema","kitchen","bakery","coffee","pizza","burger","fashion","beauty","salon","fitness","yoga","dance","music","games","gaming","play","fun","happy","sunny","bright","star","moon","sun","earth","ocean","river","mountain","forest","island","desert","winter","summer","spring","autumn"]);
+
+function analyzeUrl(rawInput){
+ const raw=String(rawInput||"").replace(/[\t\r\n]/g,"").replace(/^[\x00-\x20]+/,"").trim();
+ let candidate=raw;
+ if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(candidate))candidate="https://"+candidate;
+ let url;try{url=new URL(candidate)}catch(e){return{ok:false,raw,score:0,verdict:"invalid",checks:[]}}
+ const host=url.hostname.toLowerCase().replace(/\.$/,"");
+ if(["https:","http:"].includes(url.protocol)){
+  const parts=host.split(".");
+  if(!isIP(host)&&(!host||parts.some(p=>!p)||(parts.length<2&&host!=="localhost")||(parts.length>=2&&!/^([a-z]{2,}|xn--[a-z0-9-]+)$/.test(parts[parts.length-1]))))
+   return{ok:false,raw,score:0,verdict:"invalid",checks:[]};
+ }
+ const reg=registrable(host);
+ const labels=host.split(".").filter(Boolean);
+ const regLabels=reg.split(".");
+ const suffixLen=regLabels.length>=3&&SECOND_LEVEL.has(regLabels.slice(-2).join("."))?2:1;
+ const mainLabel=regLabels.length>suffixLen?regLabels[regLabels.length-1-suffixLen]:"";
+ const subLabels=labels.slice(0,labels.length-regLabels.length);
+ const tld=labels[labels.length-1]||"";
+ const pathQ=(url.pathname+" "+url.search).toLowerCase();
+ const checks=[];
+ const add=(cat,sev,points,ar,en)=>checks.push({cat,sev,points,ar,en});
+ const official=BRANDS.find(([,d])=>reg===d||host===d||host.endsWith("."+d));
+
+ /* scheme */
+ if(url.protocol==="http:")add("scheme","🟠",15,"يستخدم HTTP بدون تشفير — أي بيانات تُدخلها قد تُعترض.","Uses unencrypted HTTP — anything you enter may be intercepted.");
+ else if(["mailto:","tel:","sms:"].includes(url.protocol))add("scheme","🟡",20,`رابط ${url.protocol} وليس موقعاً — تحقق من العنوان/الرقم قبل الإرسال أو الاتصال.`,`A ${url.protocol} link, not a website — verify the address/number before sending or calling.`);
+ else if(!["https:","http:"].includes(url.protocol))add("scheme","🔴",70,`مخطط غير معتاد (${url.protocol}) — الروابط الشرعية تبدأ بـ https عادة.` ,`Unusual scheme (${url.protocol}) — legitimate links normally start with https.`);
+ else add("scheme","🟢",0,"يستخدم HTTPS المشفّر (ضروري لكنه وحده لا يعني الأمان).","Uses encrypted HTTPS (necessary, but alone it does not mean safe).");
+
+ /* @ trick */
+ if(url.username||url.password)add("at","🔴",35,`خدعة @: النص قبل @ («${safeDecode(url.username)}») وهمي، والوجهة الحقيقية هي ${host}.`,`The @ trick: text before @ (“${safeDecode(url.username)}”) is fake; the real destination is ${host}.`);
+
+ /* IP / private */
+ if(isIP(host)){const priv=/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|169\.254\.|0\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(host)||host==="::1"||host==="::"||/^fe[89ab]:/i.test(host)||/^f[cd]/i.test(host);
+  add("ip","🔴",priv?30:25,priv?"عنوان IP خاص/محلي — روابط عامة شرعية لا تصل لشبكتك الداخلية.":"المضيف عنوان IP مباشر بدل اسم نطاق — أسلوب شائع لإخفاء الهوية.",priv?"Private/local IP address — legitimate public links do not reach your internal network.":"Host is a raw IP address instead of a domain name — a common identity-hiding trick.")}
+ if(host==="localhost"||host.endsWith(".localhost"))add("ip","🟠",20,"يشير إلى جهازك نفسه (localhost).","Points to your own device (localhost).");
+ else if(labels.includes("localhost"))add("ip","🟡",10,"كلمة localhost داخل نطاق غريب — تمويه محتمل.","The word localhost inside a foreign domain — possible camouflage.");
+
+ /* punycode / unicode / mixed script */
+ const rawHost=(raw.match(/^(?:[a-zA-Z][a-zA-Z0-9+.-]*:\/\/)?([^/?#@]+@)?([^/?#:]+)/)||[])[2]||"";
+ const hasPuny=labels.some(l=>l.startsWith("xn--"));
+ if(hasPuny&&!official){
+  if(/[^\x00-\x7F]/.test(rawHost))add("puny","🟡",8,"نطاق بحروف غير لاتينية (IDN) — شرعي أحياناً، لكن تحقق أنه ليس حروفاً متشابهة تنتحل علامة.","Non-Latin domain (IDN) — sometimes legitimate, but verify it is not lookalike letters impersonating a brand.");
+  else add("puny","🟠",20,"نطاق Punycode ‏(xn--) مكتوب بصيغته المشفرة — قد يخفي حروفاً متشابهة تنتحل علامة معروفة.","Punycode domain (xn--) written in encoded form — may hide lookalike letters impersonating a known brand.");
+ }
+
+ /* brand impersonation */
+ const isShortener=SHORTENERS.has(reg)||SHORTENERS.has(host);
+ const regionalOfficial=!official&&BRANDS.some(([b])=>normalizeLookalike(mainLabel)===b&&mainLabel.toLowerCase()===b&&(tld.length===2||suffixLen===2));
+ if(official)add("brand","🟢",0,`النطاق الرسمي لعلامة ${official[0]} ‏(${official[1]}).`,`Official domain of ${official[0]} (${official[1]}).`);
+ else if(regionalOfficial)add("brand","🟢",0,`نطاق إقليمي بصيغة رسمية لعلامة معروفة (${reg}) — تحقق مع ذلك من المصدر.`,`Regional domain in official form for a known brand (${reg}) — still verify the source.`);
+ else if(!isShortener){
+  let brandHit=null;
+  const tokens=labels.flatMap(l=>l.split(/[-_]+/)).filter(Boolean);
+  const mainFlat=normalizeLookalike(mainLabel);
+  const baitPrefix=new Set(["secure","login","signin","verify","account","my","get","go","official","real","safe","auth","support","help","update","confirm","wallet","online","web","app","id","m","www","not","fake","the","e","i","pro","best","top","free"]);
+  for(const [brand,domain] of BRANDS){
+   if(subLabels.some(sl=>sl.split(/[-_]+/).some(tk=>normalizeLookalike(tk)===brand))){brandHit={brand,domain,kind:"sub"};break}
+   if(mainFlat===brand&&mainLabel.toLowerCase()!==brand){brandHit={brand,domain,kind:"lookalike"};break}
+   if(mainLabel.toLowerCase()===brand&&reg!==domain){brandHit={brand,domain,kind:"wrongtld"};break}
+   if(tokens.some(tk=>normalizeLookalike(tk)===brand)&&mainFlat!==brand){brandHit={brand,domain,kind:"inside"};break}
+   if(brand.length>=6&&(mainFlat.startsWith(brand)&&mainFlat.length>brand.length||tokens.some(tk=>{const f=normalizeLookalike(tk);return f.startsWith(brand)&&f.length>brand.length}))){brandHit={brand,domain,kind:"inside"};break}
+   if(brand.length>=5&&tokens.some(tk=>{const f=normalizeLookalike(tk);return f.endsWith(brand)&&baitPrefix.has(f.slice(0,f.length-brand.length))})){brandHit={brand,domain,kind:"inside"};break}
+   if(brand.length>=4&&mainLabel.length>=4&&!COMMON_WORDS.has(mainLabel.toLowerCase())){
+    const d=levenshtein(mainFlat,brand);
+    const maxD=brand.length>=6?2:1;
+    if(d>=1&&d<=maxD&&mainFlat[0]===brand[0]&&(d===1||mainLabel.length>=6)){brandHit={brand,domain,kind:"typo"};break}
+   }
+  }
+  if(brandHit){
+   const msgs={inside:[`اسم العلامة «${brandHit.brand}» مدفون داخل نطاق غريب (${reg}) — الرسمي هو ${brandHit.domain}.`,`Brand name “${brandHit.brand}” is buried inside a foreign domain (${reg}) — the official one is ${brandHit.domain}.`],
+    wrongtld:[`يشبه ${brandHit.brand} لكن بامتداد مختلف (${reg}) — الرسمي ${brandHit.domain}.`,`Looks like ${brandHit.brand} but with a different extension (${reg}) — official is ${brandHit.domain}.`],
+    lookalike:[`النطاق «${mainLabel}» يستخدم حروفاً/أرقاماً متشابهة لانتحال ${brandHit.brand} — الرسمي ${brandHit.domain}.`,`Domain “${mainLabel}” uses lookalike letters/digits to impersonate ${brandHit.brand} — official is ${brandHit.domain}.`],
+    typo:[`النطاق «${mainLabel}» قريب إملائياً من ${brandHit.brand} (Typosquatting) — الرسمي ${brandHit.domain}.`,`Domain “${mainLabel}” is a spelling lookalike of ${brandHit.brand} (typosquatting) — official is ${brandHit.domain}.`],
+    sub:[`اسم ${brandHit.brand} في نطاق فرعي لخداع العين — النطاق المسجّل الحقيقي ${reg} وليس ${brandHit.domain}.`,`${brandHit.brand} appears in a subdomain to fool the eye — the real registered domain is ${reg}, not ${brandHit.domain}.`]};
+   add("brand","🔴",40,msgs[brandHit.kind][0],msgs[brandHit.kind][1]);
+  }
+  const decodedPath=safeDecode(pathQ);
+  const pathBrand=BRANDS.find(([b])=>b.length>=6&&new RegExp("(^|[^a-z])"+b+"([^a-z]|$)").test(decodedPath));
+  if(pathBrand&&!brandHit)add("brand","🟡",10,`اسم علامة ${pathBrand[0]} في مسار الرابط لا في النطاق — قد يكون تمويهاً.`,`Brand ${pathBrand[0]} appears in the path, not the domain — possible camouflage.`);
+ }
+ const trusted=official||regionalOfficial;
+ /* shortener impersonation in subdomain */
+ if(!isShortener&&[...SHORTENERS].some(sh=>host.startsWith(sh+".")))
+  add("short","🟠",20,"اسم مختصر روابط مشهور في نطاق فرعي لخداع العين — النطاق الحقيقي مختلف.","A famous URL-shortener name sits in a subdomain to fool the eye — the real domain is different.");
+
+ /* shortener */
+ if(SHORTENERS.has(reg)||SHORTENERS.has(host))add("short","🟠",20,"رابط مختصر يخفي الوجهة النهائية — لا تعرف أين ستذهب حتى تضغط.","Shortened link hides the final destination — you cannot know where it goes until you tap.");
+
+ /* suspicious TLD */
+ if(BAD_TLD.has(tld)&&!trusted)add("tld","🟡",12,`امتداد النطاق (.${tld}) رخيص وشائع في حملات التصيّد.`,`Domain extension (.${tld}) is cheap and common in phishing campaigns.`);
+
+ /* bait words */
+ const baitTokens=new Set((host+" "+safeDecode(pathQ)).split(/[^a-z0-9]+/).filter(Boolean));
+ const baitFound=BAIT.filter(w=>baitTokens.has(w)||[...baitTokens].some(tk=>tk.startsWith(w)&&w.length>=5&&["login","signin","verify","secure","account","wallet","password","update","confirm"].includes(w)));
+ if(baitFound.length&&!trusted){const pts=Math.min(24,baitFound.length*6);
+  add("bait","🟠",pts,`كلمات طُعم في الرابط: ${baitFound.slice(0,5).join("، ")} — لغة الاستعجال والتحقق المزيف.`,`Bait words in the link: ${baitFound.slice(0,5).join(", ")} — fake urgency/verification language.`)}
+
+ /* subdomains */
+ if(subLabels.length>=3)add("sub","🟠",subLabels.length>=5?16:10,`نطاقات فرعية عميقة (${subLabels.length}) تدفع النطاق الحقيقي بعيداً عن العين.`,`Deep subdomains (${subLabels.length}) push the real domain away from the eye.`);
+
+ /* shape: hyphens, digits, length, entropy */
+ const hyphens=mainLabel.startsWith("xn--")?0:(mainLabel.match(/-/g)||[]).length;
+ if(hyphens>=2)add("shape","🟡",hyphens>=4?14:8,`شرطات كثيرة في اسم النطاق (${hyphens}) — نمط نطاقات التصيّد المركّبة.`,`Many hyphens in the domain name (${hyphens}) — typical of assembled phishing domains.`);
+ const digitRatio=mainLabel.length?(mainLabel.match(/\d/g)||[]).length/mainLabel.length:0;
+ if(digitRatio>=0.3&&mainLabel.length>=6)add("shape","🟡",8,"أرقام كثيرة داخل اسم النطاق — قد تستبدل حروفاً (0 بدل o).","Many digits inside the domain name — may substitute letters (0 for o).");
+ if(mainLabel.length>20&&!mainLabel.startsWith("xn--"))add("shape","🟡",8,`اسم نطاق طويل جداً (${mainLabel.length} حرفاً).`,`Very long domain name (${mainLabel.length} characters).`);
+ const ent=entropy(mainLabel.replace(/-/g,""));
+ const vowelRatio=mainLabel.length?(mainLabel.match(/[aeiou]/g)||[]).length/mainLabel.replace(/-/g,"").length:1;
+ if(mainLabel.length>=10&&!mainLabel.startsWith("xn--")&&ent>3.4&&vowelRatio<0.30&&!official)add("entropy","🟠",10,`اسم النطاق عشوائي الحروف (Entropy ${ent.toFixed(2)}) — نمط نطاقات مولّدة آلياً DGA.`,`Domain name looks randomly generated (entropy ${ent.toFixed(2)}) — DGA-style pattern.`);
+ if(raw.length>120&&!trusted)add("shape","🟡",10,`رابط طويل جداً (${raw.length} حرفاً) يخفي التفاصيل.`,`Very long link (${raw.length} characters) hiding details.`);
+ else if(raw.length>75&&!trusted)add("shape","🟡",5,`رابط طويل (${raw.length} حرفاً).`,`Long link (${raw.length} characters).`);
+
+ /* encoding */
+ const pct=(raw.match(/%[0-9a-fA-F]{2}/g)||[]).length;
+ if(/%25[0-9a-fA-F]{2}/.test(raw))add("enc","🟠",12,"ترميز مزدوج (%25) يخفي محتوى الرابط الحقيقي عن العين والفلاتر.","Double encoding (%25) hides the link's real content from eyes and filters.");
+ else if(pct>=4)add("enc","🟡",8,`ترميز كثيف (${pct} رمز %) يصعّب قراءة الوجهة.`,`Heavy percent-encoding (${pct} codes) makes the destination hard to read.`);
+
+ /* port */
+ if(url.port&&!["80","443"].includes(url.port))add("port","🟠",15,`منفذ غير معتاد (${url.port}) — المواقع الشرعية تستخدم 443 عادة.`,`Unusual port (${url.port}) — legitimate sites normally use 443.`);
+ else if((url.protocol==="https:"&&url.port==="80")||(url.protocol==="http:"&&url.port==="443"))add("port","🟡",10,`منفذ (${url.port}) لا يطابق مخطط الرابط — إعداد مريب.`,`Port (${url.port}) does not match the link scheme — suspicious setup.`);
+
+ /* dangerous file */
+ const fileHay=safeDecode(url.pathname.replace(/\/+$/,"")+" "+url.search).toLowerCase();
+ const ext=(fileHay.match(/\.([a-z0-9]{2,4})(?=$|[^a-z0-9])/g)||[]).map(x=>x.slice(1)).find(e=>["exe","apk","scr","bat","cmd","msi","dmg","jar","vbs","ps1","hta","sh","docm","xlsm","pkg","deb","lnk","url","reg","pif","zip","rar","7z","iso","img","gz","tgz"].includes(e));
+ if(ext&&["zip","rar","7z","iso","img","gz","tgz"].includes(ext))add("file","🟡",8,`الرابط ينزّل أرشيفاً (.${ext}) قد يخفي برمجية خبيثة.`,`Link downloads an archive (.${ext}) that may hide malware.`);
+ else if(ext&&trusted)add("file","🟡",8,`الرابط ينزّل ملفاً تنفيذياً (.${ext}) من نطاق رسمي — تأكد أنك طلبته فعلاً.`,`Link downloads an executable (.${ext}) from an official domain — make sure you really requested it.`);
+ else if(ext)add("file","🔴",25,`الرابط ينزّل ملفاً تنفيذياً (.${ext}) — لا تثبّته.`,`Link downloads an executable file (.${ext}) — do not install it.`);
+
+ /* open redirect */
+ if(!trusted){
+  const REDIR=new Set(["url","redirect","redirect_uri","redirecturl","redirect_to","next","return","returnurl","return_url","return_to","target","dest","destination","continue","goto","link","callback","u","to","out","r","ref","redir","forward","jump","exit"]);
+  for(const [k,v] of url.searchParams.entries()){
+   if(REDIR.has(k.toLowerCase())&&(/^(https?:)?\/\//i.test(v)||/^\\/.test(v)||/^javascript:/i.test(v))){
+    add("redirect","🟠",12,`معامل إعادة توجيه (${k}=) يقفز بك إلى موقع آخر مخفي.`,`Redirect parameter (${k}=) bounces you to another hidden site.`);break}
+  }
+ }
+ if(checks.every(c=>c.points===0))add("shape","🟢",0,"لا حيل ظاهرة في بنية الرابط. يبقى التحقق من المصدر قبل إدخال أي بيانات.","No tricks visible in the link structure. Still verify the source before entering any data.");
+
+ const score=Math.min(100,checks.reduce((s,c)=>s+c.points,0));
+ const verdict=score>=70?"critical":score>=45?"high":score>=20?"caution":"low";
+ return{ok:true,raw,href:url.href,host,reg,score,verdict,checks,time:new Date()};
+}
+
+/* ===== UI ===== */
+const VERDICT_COLOR={low:"#34d399",caution:"#fbbf24",high:"#fb923c",critical:"#fb3b57",invalid:"#94a3b8"};
+function verdictLabel(v){return{vLow:0,low:t().vLow,caution:t().vCaution,high:t().vHigh,critical:t().vCritical,invalid:t().invalid}[v]||v}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(el._h);el._h=setTimeout(()=>el.classList.remove("show"),2600)}
+function logEvent(key,...args){eventLog.unshift({key,args,time:new Date()});eventLog=eventLog.slice(0,30);renderLog()}
+function renderLog(){$("#eventLog").innerHTML=eventLog.length?eventLog.map(e=>{const v=t()[e.key];const msg=typeof v==="function"?v(...e.args):v;return`<div>🕐 ${e.time.toLocaleTimeString(lang==="ar"?"ar-IQ":"en-US",{hour:"2-digit",minute:"2-digit",second:"2-digit"})} — ${esc(msg)}</div>`}).join(""):`<div>${esc(t().noEvents)}</div>`}
+
+function renderDashboard(){
+ const ok=results.filter(r=>r.ok);
+ const avg=ok.length?Math.round(ok.reduce((s,r)=>s+r.score,0)/ok.length):0;
+ const high=ok.filter(r=>r.score>=45).length, safe=ok.filter(r=>r.score<20).length;
+ const max=ok.length?Math.max(...ok.map(r=>r.score)):0;
+ const tricks=ok.reduce((s,r)=>s+r.checks.filter(c=>c.points>0).length,0);
+ const hosts=new Set(ok.map(r=>r.host)).size;
+ const last=ok.length?ok[ok.length-1].time.toLocaleTimeString(lang==="ar"?"ar-IQ":"en-US",{hour:"2-digit",minute:"2-digit"}):t().never;
+ const g=$("#gaugeVal"),C=452.4;
+ g.style.strokeDashoffset=C-(C*avg/100);
+ g.style.stroke=!ok.length?"#64748b":avg>=70?VERDICT_COLOR.critical:avg>=45?VERDICT_COLOR.high:avg>=20?VERDICT_COLOR.caution:VERDICT_COLOR.low;
+ animateNum($("#gaugeNum"),avg);
+ const kpis=[["🛰️",ok.length,t().kScanned],["🚨",high,t().kHigh],["🛡️",safe,t().kSafe],["📈",max,t().kMax],["🎭",tricks,t().kTricks],["🌐",hosts,t().kHosts],["🕐",last,t().kLast]];
+ $("#kpis").innerHTML=kpis.map(([ic,v,l])=>`<div class="kpi"><span class="ic">${ic}</span><b>${v}</b><span>${esc(l)}</span></div>`).join("");
+ const buckets=[["low",t().vLow],["caution",t().vCaution],["high",t().vHigh],["critical",t().vCritical]];
+ const maxB=Math.max(1,...buckets.map(([v])=>ok.filter(r=>r.verdict===v).length));
+ $("#distChart").innerHTML=buckets.map(([v,l])=>{const n=ok.filter(r=>r.verdict===v).length;
+  return`<div class="barRow"><span>${esc(l)}</span><div class="barTrack"><div class="barFill" style="background:${VERDICT_COLOR[v]}" data-w="${n/maxB*100}"></div></div><b>${n}</b></div>`}).join("");
+ const trickCount={};
+ ok.forEach(r=>r.checks.filter(c=>c.points>0).forEach(c=>trickCount[c.cat]=(trickCount[c.cat]||0)+1));
+ const top=Object.entries(trickCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const maxT=Math.max(1,...top.map(([,n])=>n));
+ $("#trickChart").innerHTML=top.length?top.map(([cat,n])=>`<div class="barRow"><span>${esc(t().trickNames[cat]||cat)}</span><div class="barTrack"><div class="barFill" style="background:linear-gradient(90deg,#fb3b57,#fb923c)" data-w="${n/maxT*100}"></div></div><b>${n}</b></div>`).join("")
+  :`<p class="hint">${esc(t().noTricks)}</p>`;
+ requestAnimationFrame(()=>$$(".barFill").forEach(b=>b.style.transform=`scaleX(${b.dataset.w/100})`));
+}
+function animateNum(el,target){cancelAnimationFrame(el._raf);
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=target;return}
+ const start=parseInt(el.textContent)||0,t0=performance.now();
+ function step(now){const p=Math.min(1,(now-t0)/700);el.textContent=Math.round(start+(target-start)*p);if(p<1)el._raf=requestAnimationFrame(step)}
+ el._raf=requestAnimationFrame(step)}
+
+function renderResults(){
+ const box=$("#results");
+ $("#exportRow").hidden=!results.some(r=>r.ok);
+ if(!results.length){box.innerHTML=`<div class="empty"><span class="big">🛰️</span><b>${esc(t().emptyTitle)}</b><br>${esc(t().emptyBody)}</div>`;return}
+ box.innerHTML=results.map(r=>{
+  if(!r.ok)return`<div class="result"><div class="urlText">${esc(defang(r.raw.length>300?r.raw.slice(0,300)+"…":r.raw))}</div><p class="hint">⚠️ ${esc(t().invalid)}</p></div>`;
+  const col=VERDICT_COLOR[r.verdict];
+  return`<article class="result">
+   <div class="resultTop">
+    <div class="scoreBadge" style="border-color:${col}"><b style="color:${col}">${r.score}</b><span>/ 100</span></div>
+    <div style="flex:1;min-width:0">
+      <div class="urlText">${esc(defang(r.raw))}</div>
+      <div class="hostLine">${esc(t().host)}: <b>${esc(defang(r.host))}</b> · ${esc(t().domain)}: <b>${esc(defang(r.reg))}</b></div>
+    </div>
+    <span class="verdict v-${r.verdict}">${esc(verdictLabel(r.verdict))}</span>
+   </div>
+   <div class="meter"><i data-w="${r.score}" style="background:${col}"></i></div>
+   <div class="checks">${r.checks.map(c=>`<div class="check"><span class="sev">${c.sev}</span><span>${esc(lang==="ar"?c.ar:c.en)}</span><span class="pts" style="color:${c.points?"#fda4af":"#6ee7b7"}">${c.points?"+"+c.points+" "+t().points:"✓"}</span></div>`).join("")}</div>
+  </article>`}).join("");
+ requestAnimationFrame(()=>$$(".meter i").forEach(m=>m.style.transform=`scaleX(${m.dataset.w/100})`));
+}
+
+function scan(){
+ const all=$("#urlInput").value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+ const lines=all.slice(0,50);
+ if(!lines.length){toast(t().toastNone);return}
+ results=lines.map(analyzeUrl);
+ renderDashboard();renderResults();
+ const hi=results.filter(r=>r.ok&&r.score>=45).length;
+ const invalid=results.filter(r=>!r.ok).length;
+ logEvent("logScan",results.length,hi);
+ toast(t().toastScan(results.length)+(invalid?" "+t().invalidNote(invalid):"")+(all.length>50?" — "+t().truncated(all.length):""));
+}
+const SAMPLES=["https://www.paypal.com/signin","http://paypa1-secure-verify.xyz/account/update","https://google.com@evil-login.top/verify","https://bit.ly/3xYzAbc","http://185.220.101.47:8080/wallet/claim.apk","https://login.microsoftonline.com/common/oauth2","https://secure-bankofamerica-verify.click/login?redirect=https://evil.example","https://www.instagram.com/accounts/login/"];
+$("#scanBtn").onclick=scan;
+$("#sampleBtn").onclick=()=>{$("#urlInput").value=SAMPLES.join("\n");logEvent("logSample");scan()};
+$("#clearBtn").onclick=()=>{results=[];eventLog=[];$("#urlInput").value="";renderDashboard();renderResults();logEvent("logClear");toast(t().toastClear)};
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function redact(u){return String(u).replace(/(:\/\/[^@\/]*:)[^@\/]*@/g,"$1•••@").replace(/([?&#](?:[a-z0-9_-]*(?:token|secret|password|passwd|pwd|session|auth|api[_-]?key|key)[a-z0-9_-]*)=)[^&#]+/gi,"$1•••")}
+function csvCell(c){let v=String(c);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
+$("#csvBtn").onclick=()=>{const rows=[["url_defanged","host_defanged","registered_domain_defanged","score","verdict","tricks"]];
+ results.filter(r=>r.ok).forEach(r=>rows.push([defang(redact(r.raw)),defang(r.host),defang(r.reg),r.score,r.verdict,r.checks.filter(c=>c.points>0).map(c=>c.cat+" +"+c.points).join("; ")]));
+ download("phishing-radar.csv","\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\n"),"text/csv;charset=utf-8");
+ logEvent("logExport","CSV");toast(t().toastExport)};
+$("#jsonBtn").onclick=()=>{download("phishing-radar.json",JSON.stringify({exportedAt:new Date().toISOString(),results:results.filter(r=>r.ok).map(r=>({url_defanged:defang(redact(r.raw)),host_defanged:defang(r.host),registeredDomain_defanged:defang(r.reg),score:r.score,verdict:r.verdict,checks:r.checks.map(c=>({category:c.cat,points:c.points,ar:defang(c.ar),en:defang(c.en)}))}))},null,2),"application/json");
+ logEvent("logExport","JSON");toast(t().toastExport)};
+$("#copyBtn").onclick=async()=>{const txt=results.filter(r=>r.ok).map(r=>`${r.score}/100 ${verdictLabel(r.verdict)} — ${defang(redact(r.raw))}`).join("\n");
+ try{await navigator.clipboard.writeText(txt);logEvent("logCopy");toast(t().toastCopy)}catch(e){toast(t().copyFail)}};
+
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $$("[data-i18n]").forEach(el=>{const v=t()[el.dataset.i18n];if(typeof v==="string")el.textContent=v});
+ $("#langBtn").textContent=lang==="ar"?"EN 🌐":"عربي 🌐";
+ $("#scanBtn").textContent=t().scan;$("#sampleBtn").textContent=t().samples;$("#clearBtn").textContent=t().clear;
+ $("#csvBtn").textContent=t().csv;$("#jsonBtn").textContent=t().json;$("#copyBtn").textContent=t().copy;
+ $("#sabInput").placeholder=t().askPh;
+ $("#langBtn").setAttribute("aria-label",lang==="ar"?"تبديل اللغة":"Switch language");
+ $("#sabClose").setAttribute("aria-label",lang==="ar"?"إغلاق":"Close");
+ $("#sabInput").setAttribute("aria-label",lang==="ar"?"اسأل صابونة":"Ask Sabouna");
+ $("#legendRow").innerHTML=[["low",t().vLow+" 0–19"],["caution",t().vCaution+" 20–44"],["high",t().vHigh+" 45–69"],["critical",t().vCritical+" 70–100"]]
+  .map(([v,l])=>`<span class="verdict v-${v}">${esc(l)}</span>`).join("");
+ $("#eduGrid").innerHTML=t().edu.map(([ic,h,p])=>`<div class="card"><span class="ic">${ic}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("");
+ $("#sabChips").innerHTML=t().chips.map(c=>`<button class="chip">${esc(c)}</button>`).join("");
+ $$("#sabChips .chip").forEach(b=>b.onclick=()=>askSabouna(b.textContent));
+ renderDashboard();renderResults();renderLog();
+}
+$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("phishRadarLang",lang)}catch(e){}applyLang()};
+
+/* ===== Sabouna AI assistant ===== */
+const sabPanel=$("#sabPanel"),sabBtn=$("#sabBtn");
+sabBtn.onclick=()=>{const open=sabPanel.hidden;sabPanel.hidden=!open;sabBtn.setAttribute("aria-expanded",String(open));
+ if(open)setTimeout(()=>$("#sabInput").focus(),60);
+ if(open&&!$("#sabMsgs").children.length)sabSay(lang==="ar"?"أهلاً! أنا صابونة AI 🔴 الصق رابطاً مشبوهاً وافحصه، ثم اسألني عن نتيجتك أو كيف تتحقق من أي رابط بأمان.":"Hi! I am Sabouna AI 🔴 Paste a suspicious link and scan it, then ask me about your result or how to verify any link safely.")};
+function closeSab(){sabPanel.hidden=true;sabBtn.setAttribute("aria-expanded","false");sabBtn.focus()}
+$("#sabClose").onclick=closeSab;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!sabPanel.hidden)closeSab()});
+function sabSay(text,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=text;$("#sabMsgs").appendChild(d);$("#sabMsgs").scrollTop=1e9;return d}
+let sabHistory=[];
+function localAnswer(q){
+ const s=q.toLowerCase(),ar=lang==="ar";
+ const ok=results.filter(r=>r.ok);
+ if(/من صنع|من طور|who (made|built|developed)|maker|developer/.test(s))
+  return ar?"صنعني وصنع هذا المشروع المبرمج مرتضى (Programmer Mortada). أنا صابونة AI، مساعد المشروع.":"I and this project were built by Programmer Mortada (المبرمج مرتضى). I am Sabouna AI, the project assistant.";
+ if(/اسمك|your name|who are you|من انت|من أنت/.test(s))
+  return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع، صنعه المبرمج مرتضى.":"I am Sabouna AI 🔴, this project's assistant, built by Programmer Mortada.";
+ if(/نتيج|result|explain|اشرح|فسّر|فسر/.test(s)){
+  if(!ok.length)return ar?"لا توجد نتيجة بعد: الصق رابطاً في خانة الفحص واضغط «افحص الآن» أو جرّب الأمثلة الآمنة، وبعدها أشرح لك كل دليل.":"No result yet: paste a link in the scanner and press “Scan now”, or try the safe examples — then I will explain every piece of evidence.";
+  const worst=[...ok].sort((a,b)=>b.score-a.score)[0];
+  const top=worst.checks.filter(c=>c.points>0).sort((a,b)=>b.points-a.points).slice(0,3);
+  return ar?`فحصت ${ok.length} رابط. أخطرها ${defang(worst.raw)} بدرجة ${worst.score}/100 (${verdictLabel(worst.verdict)}). أهم الأدلة: ${top.map(c=>c.ar).join(" ")} المضيف الحقيقي ${defang(worst.host)} والنطاق المسجّل ${defang(worst.reg)}.`
+           :`You scanned ${ok.length} link(s). The riskiest is ${defang(worst.raw)} at ${worst.score}/100 (${verdictLabel(worst.verdict)}). Top evidence: ${top.map(c=>c.en).join(" ")} Real host ${defang(worst.host)}, registered domain ${defang(worst.reg)}.`;}
+ if(/أخطر|riskiest|worst|highest/.test(s)){
+  if(!ok.length)return ar?"افحص رابطاً أولاً وسأخبرك بأخطر نتيجة عندك.":"Scan a link first and I will tell you your riskiest result.";
+  const w=[...ok].sort((a,b)=>b.score-a.score)[0];
+  return ar?`أخطر رابط عندك: ${defang(w.raw)} — ${w.score}/100 (${verdictLabel(w.verdict)}). لا تدخل فيه أي كلمة مرور.`:`Your riskiest link: ${defang(w.raw)} — ${w.score}/100 (${verdictLabel(w.verdict)}). Never enter a password there.`;}
+ if(/كيف.*(أتحقق|اتحقق|أفحص|افحص|أعرف)|verify|check.*link|safe/.test(s))
+  return ar?"١) اقرأ النطاق قبل أول شرطة مائلة: الرسمي فقط (paypal.com لا paypal-secure.xyz). ٢) احذر خدعة @ والمختصرات. ٣) لا تدخل كلمة مرور من رابط وصل برسالة؛ افتح التطبيق الرسمي بنفسك. ٤) الصق الرابط هنا أولاً وافحص درجته وأدلته."
+           :"1) Read the domain before the first slash: official only (paypal.com, not paypal-secure.xyz). 2) Beware the @ trick and shorteners. 3) Never enter a password from a messaged link; open the official app yourself. 4) Paste the link here first and check its score and evidence.";
+ if(/درجة|score|نقاط|points|لوحة|dashboard|مؤشر/.test(s))
+  return ar?"الدرجة من 100: كل حيلة مكتشفة تضيف نقاطاً معلنة بجانبها. 0–19 منخفض، 20–44 حذر، 45–69 عالٍ، 70+ حرج. لوحة التحكم تعرض متوسط الخطر وعدد الروابط العالية والحيل الأكثر ظهوراً من نتائجك الحالية."
+           :"Score is out of 100: each detected trick adds announced points beside it. 0–19 low, 20–44 caution, 45–69 high, 70+ critical. The dashboard shows average risk, high-risk count and most common tricks from your current results.";
+ if(/مشروع|project|what is|ما هذا|شنو/.test(s))
+  return ar?"أنا صابونة AI 🔴 وهذا «رادار روابط التصيّد» من المبرمج مرتضى: يفحص أي رابط محلياً على جهازك — انتحال العلامات، الحروف المتشابهة، خدعة @، عناوين IP، المختصرات والنطاقات المشبوهة — بدرجة خطر شفافة وأدلة، بالعربي والإنجليزي، دون إرسال الرابط لأي خادم."
+           :"I am Sabouna AI 🔴 and this is Phishing Link Radar by Programmer Mortada: it checks any link locally on your device — brand impersonation, lookalike letters, the @ trick, IP hosts, shorteners and suspicious domains — with a transparent risk score and evidence, in Arabic and English, without sending the link to any server.";
+ return null;
+}
+async function askSabouna(q){
+ q=String(q||"").trim();if(!q)return;
+ sabSay(q,true);$("#sabInput").value="";
+ const local=localAnswer(q);
+ if(local){sabSay(local);return} /* local result answers never leave the device */
+ const typing=sabSay(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…");typing.classList.add("typing");
+ try{
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),25000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{signal:ctl.signal,
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:q,project:"Phishing Link Radar — رادار روابط التصيّد",lang,history:sabHistory.slice(-10)})});
+  const data=await res.json().catch(()=>({}));clearTimeout(timer);
+  typing.remove();
+  if(res.ok&&data.reply){sabSay(data.reply);sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply})}
+  else sabSay(data.error||(lang==="ar"?"عذراً، خدمة صابونة العامة غير متاحة الآن. أسئلة المشروع ونتيجتك أجيب عنها محلياً فوراً.":"Sorry, Sabouna's general service is unavailable right now. Project and result questions I answer locally instantly."));
+ }catch(e){typing.remove();sabSay(lang==="ar"?"عذراً، تعذّر الاتصال بخدمة صابونة العامة الآن. أسئلة المشروع ونتيجتك أجيب عنها محلياً فوراً.":"Sorry, I could not reach Sabouna's general service right now. Project and result questions I answer locally instantly.")}
+}
+$("#sabSend").onclick=()=>askSabouna($("#sabInput").value);
+$("#sabInput").addEventListener("keydown",e=>{if(e.key==="Enter")askSabouna(e.target.value)});
+/* Sabouna eyes follow pointer/touch */
+const pupils=$$("#sabBtn .pupil");let eyeRaf=0,eyeXY=null;
+function moveEyes(x,y){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ eyeXY=[x,y];if(eyeRaf)return;
+ eyeRaf=requestAnimationFrame(()=>{eyeRaf=0;const r=sabBtn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const dx=eyeXY[0]-cx,dy=eyeXY[1]-cy,d=Math.max(1,Math.hypot(dx,dy)),m=Math.min(3.5,d/28);
+  pupils.forEach(p=>p.style.transform=`translate(${dx/d*m}px,${dy/d*m}px)`)})}
+addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("pointerdown",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+addEventListener("touchstart",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+
+applyLang();
+</script>
+</body>
+</html>
