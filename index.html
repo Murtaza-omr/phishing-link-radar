@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>رادار روابط التصيّد | Phishing Link Radar — المبرمج مرتضى</title>
-<meta name="description" content="حلّل أي رابط مشبوه محلياً: انتحال العلامات، punycode، خدعة @، النطاقات المشبوهة ودرجة خطر شفافة. Analyze suspicious links locally with a transparent risk score. Programmer Mortada.">
+<title>رادار روابط التصيّد | Phishing Link Radar — المطور مرتضى</title>
+<meta name="description" content="حلّل أي رابط مشبوه محلياً: انتحال العلامات، punycode، خدعة @، النطاقات المشبوهة ودرجة خطر شفافة. Analyze suspicious links locally with a transparent risk score. Developer Mortada.">
 <style>
 :root{--bg:#070b16;--bg2:#0b1224;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);--txt:#eef3ff;--mut:#9fb0d0;--acc:#22d3ee;--acc2:#818cf8;--red:#fb3b57;--amber:#fbbf24;--green:#34d399;--orange:#fb923c;--r:20px;--sh:0 18px 50px rgba(0,0,0,.45)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -225,7 +225,7 @@ logTitle:"🧾 سجل الأحداث",
 vLow:"منخفض الخطر",vCaution:"يحتاج حذراً",vHigh:"عالي الخطر",vCritical:"حرج — لا تضغط",
 emptyTitle:"لا توجد نتائج بعد",emptyBody:"الصق رابطاً واضغط «افحص الآن»، أو جرّب الأمثلة الآمنة لترى كيف تُكشف الحيل.",
 invalid:"رابط غير صالح — تعذّر تحليله. تأكد من نسخه كاملاً.",host:"المضيف الحقيقي",domain:"النطاق المسجّل",points:"نقطة",
-footCredit:"صنعه المبرمج مرتضى / Programmer Mortada — التحليل محلي على جهازك، وأسئلة صابونة العامة فقط تذهب لخادم صابونة.",contact:"تواصل",
+footCredit:"صنعه المطور مرتضى / Developer Mortada — التحليل محلي على جهازك، وأسئلة صابونة العامة فقط تذهب لخادم صابونة.",contact:"تواصل",
 sabName:"صابونة AI 🔴",sabSub:"مساعد المشروع — اسألني عن نتيجتك",send:"إرسال",askPh:"اسأل صابونة عن المشروع أو نتيجتك…",
 chips:["ما هذا المشروع؟","اشرح نتيجتي","ما أخطر رابط عندي؟","كيف أتحقق من رابط بأمان؟","من صنعك؟"],
 toastScan:n=>`تم فحص ${n} رابط`,toastClear:"تم المسح",toastCopy:"نُسخ الملخص الآمن",toastNone:"الصق رابطاً أولاً",toastExport:"تم التصدير",
@@ -247,7 +247,7 @@ logTitle:"🧾 Event log",
 vLow:"Low risk",vCaution:"Use caution",vHigh:"High risk",vCritical:"Critical — do not tap",
 emptyTitle:"No results yet",emptyBody:"Paste a link and press “Scan now”, or try the safe examples to see how tricks are exposed.",
 invalid:"Invalid link — could not parse it. Make sure you copied it fully.",host:"Real host",domain:"Registered domain",points:"pts",
-footCredit:"Built by Programmer Mortada / المبرمج مرتضى — analysis is local on your device; only general Sabouna questions go to the Sabouna server.",contact:"Contact",
+footCredit:"Built by Developer Mortada / المطور مرتضى — analysis is local on your device; only general Sabouna questions go to the Sabouna server.",contact:"Contact",
 sabName:"Sabouna AI 🔴",sabSub:"Project assistant — ask about your result",send:"Send",askPh:"Ask Sabouna about the project or your result…",
 chips:["What is this project?","Explain my result","What is my riskiest link?","How do I verify a link safely?","Who made you?"],
 toastScan:n=>`Scanned ${n} link(s)`,toastClear:"Cleared",toastCopy:"Safe summary copied",toastNone:"Paste a link first",toastExport:"Exported",
@@ -543,9 +543,9 @@ function localAnswer(q){
  const s=q.toLowerCase(),ar=lang==="ar";
  const ok=results.filter(r=>r.ok);
  if(/من صنع|من طور|who (made|built|developed)|maker|developer/.test(s))
-  return ar?"صنعني وصنع هذا المشروع المبرمج مرتضى (Programmer Mortada). أنا صابونة AI، مساعد المشروع.":"I and this project were built by Programmer Mortada (المبرمج مرتضى). I am Sabouna AI, the project assistant.";
+  return ar?"صنعني وصنع هذا المشروع المطور مرتضى (Developer Mortada). أنا صابونة AI، مساعد المشروع.":"I and this project were built by Developer Mortada (المطور مرتضى). I am Sabouna AI, the project assistant.";
  if(/اسمك|your name|who are you|من انت|من أنت/.test(s))
-  return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع، صنعه المبرمج مرتضى.":"I am Sabouna AI 🔴, this project's assistant, built by Programmer Mortada.";
+  return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع، صنعه المطور مرتضى.":"I am Sabouna AI 🔴, this project's assistant, built by Developer Mortada.";
  if(/نتيج|result|explain|اشرح|فسّر|فسر/.test(s)){
   if(!ok.length)return ar?"لا توجد نتيجة بعد: الصق رابطاً في خانة الفحص واضغط «افحص الآن» أو جرّب الأمثلة الآمنة، وبعدها أشرح لك كل دليل.":"No result yet: paste a link in the scanner and press “Scan now”, or try the safe examples — then I will explain every piece of evidence.";
   const worst=[...ok].sort((a,b)=>b.score-a.score)[0];
@@ -563,8 +563,8 @@ function localAnswer(q){
   return ar?"الدرجة من 100: كل حيلة مكتشفة تضيف نقاطاً معلنة بجانبها. 0–19 منخفض، 20–44 حذر، 45–69 عالٍ، 70+ حرج. لوحة التحكم تعرض متوسط الخطر وعدد الروابط العالية والحيل الأكثر ظهوراً من نتائجك الحالية."
            :"Score is out of 100: each detected trick adds announced points beside it. 0–19 low, 20–44 caution, 45–69 high, 70+ critical. The dashboard shows average risk, high-risk count and most common tricks from your current results.";
  if(/مشروع|project|what is|ما هذا|شنو/.test(s))
-  return ar?"أنا صابونة AI 🔴 وهذا «رادار روابط التصيّد» من المبرمج مرتضى: يفحص أي رابط محلياً على جهازك — انتحال العلامات، الحروف المتشابهة، خدعة @، عناوين IP، المختصرات والنطاقات المشبوهة — بدرجة خطر شفافة وأدلة، بالعربي والإنجليزي، دون إرسال الرابط لأي خادم."
-           :"I am Sabouna AI 🔴 and this is Phishing Link Radar by Programmer Mortada: it checks any link locally on your device — brand impersonation, lookalike letters, the @ trick, IP hosts, shorteners and suspicious domains — with a transparent risk score and evidence, in Arabic and English, without sending the link to any server.";
+  return ar?"أنا صابونة AI 🔴 وهذا «رادار روابط التصيّد» من المطور مرتضى: يفحص أي رابط محلياً على جهازك — انتحال العلامات، الحروف المتشابهة، خدعة @، عناوين IP، المختصرات والنطاقات المشبوهة — بدرجة خطر شفافة وأدلة، بالعربي والإنجليزي، دون إرسال الرابط لأي خادم."
+           :"I am Sabouna AI 🔴 and this is Phishing Link Radar by Developer Mortada: it checks any link locally on your device — brand impersonation, lookalike letters, the @ trick, IP hosts, shorteners and suspicious domains — with a transparent risk score and evidence, in Arabic and English, without sending the link to any server.";
  return null;
 }
 async function askSabouna(q){

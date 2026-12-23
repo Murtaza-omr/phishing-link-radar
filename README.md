@@ -1,10 +1,10 @@
 # رادار روابط التصيّد | Phishing Link Radar
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
 
 🔗 المعاينة الحية Live Preview: https://murtaza-omr.github.io/phishing-link-radar/
 📦 المستودع Repository: https://github.com/Murtaza-omr/phishing-link-radar
-🏠 منصة المبرمج مرتضى Mortada Platform: https://murtaza-omr.github.io/
+🏠 منصة المطور مرتضى Mortada Platform: https://murtaza-omr.github.io/
 
 ## بالعربي
 
@@ -52,4 +52,4 @@ A real defensive cybersecurity tool that checks any suspicious link **locally in
 - Instagram: [@hd34](https://instagram.com/hd34)
 - Phone: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
